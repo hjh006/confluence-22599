@@ -1,0 +1,15 @@
+test_all (test_legacy.Legacy.test_all) ... ok
+test_delivery (test_legacy.Legacy.test_delivery) ... ok
+test_fault_priority (test_legacy.Legacy.test_fault_priority) ... ok
+test_reject_cycle (test_legacy.Legacy.test_reject_cycle) ... ok
+test_any_with_failure_and_pending_then_settled_cleanup (test_feature.Routes.test_any_with_failure_and_pending_then_settled_cleanup) ... ok
+test_deep_skip_and_fault_propagation (test_feature.Routes.test_deep_skip_and_fault_propagation) ... ok
+test_empty_pick_unconditional_and_late_ids (test_feature.Routes.test_empty_pick_unconditional_and_late_ids) ... ok
+test_join_matrix_every_prefix (test_feature.Routes.test_join_matrix_every_prefix) ... ok
+test_mutable_observations_and_early_completion (test_feature.Routes.test_mutable_observations_and_early_completion) ... ok
+test_nested_many_one_shared_guard_and_unconditional (test_feature.Routes.test_nested_many_one_shared_guard_and_unconditional) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.032s
+
+OK
