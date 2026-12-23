@@ -1,0 +1,16 @@
+cases=182 prefixes=1038 api=1 seed=37219
+starter replay=0/1 legacy=0 score=0/100 blocks=['unrunnable'] accepted=False
+solution replay=183/183 legacy=0 score=100/100 blocks=[] accepted=True
+trial replay=183/183 legacy=0 score=100/100 blocks=[] accepted=True
+control=leak id=A_only caught=True blocks=['unselected']
+control=stall id=A_only caught=True blocks=['stuck']
+control=duplicate id=A_only caught=True blocks=['repeat']
+control=barrier id=early caught=True blocks=[]
+control=loss id=route_failed caught=True blocks=[]
+control=empty_run id=empty caught=True blocks=['unselected']
+control=late_id id=skip_late caught=True blocks=[]
+control=sticky id=early caught=True blocks=[]
+control=shortcut id=A_only caught=True blocks=['hardcode']
+control=unbootable id=A_only caught=True blocks=['unrunnable']
+control=frozen_edit id=A_only caught=True blocks=['tamper']
+PASS

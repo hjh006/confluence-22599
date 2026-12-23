@@ -1,0 +1,9 @@
+test_all (test_legacy.Legacy.test_all) ... ok
+test_delivery (test_legacy.Legacy.test_delivery) ... ok
+test_fault_priority (test_legacy.Legacy.test_fault_priority) ... ok
+test_reject_cycle (test_legacy.Legacy.test_reject_cycle) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK

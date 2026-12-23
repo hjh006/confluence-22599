@@ -1,0 +1,403 @@
+[
+  {
+    "argv": [
+      "python3",
+      "-VV"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:50.543791+00:00",
+    "ended_utc": "2026-12-23T13:47:50.545381+00:00",
+    "elapsed_s": 0.001573,
+    "exit": 0,
+    "stdout": {
+      "bytes": 61,
+      "sha256": "f8e40482447a1653d76f38439de2d773a2b5ffc445091992a38acc2099164c5c",
+      "file": "evidence/python.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "uname",
+      "-srm"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:50.545691+00:00",
+    "ended_utc": "2026-12-23T13:47:50.547017+00:00",
+    "elapsed_s": 0.001318,
+    "exit": 0,
+    "stdout": {
+      "bytes": 21,
+      "sha256": "4045252d02da3a3a517b75f6d5b1a3a1bd777820da3449f7b63ca93f907e4443",
+      "file": "evidence/system.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_legacy"
+    ],
+    "cwd": "starter",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:50.547169+00:00",
+    "ended_utc": "2026-12-23T13:47:50.604246+00:00",
+    "elapsed_s": 0.057053,
+    "exit": 0,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    },
+    "stderr": {
+      "bytes": 332,
+      "sha256": "cb575721778d25008bb12d4eafe14dbd0214aee884bed8e2877847b73813146b",
+      "file": "evidence/legacy.stderr"
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_legacy",
+      "test_feature"
+    ],
+    "cwd": "clean_solution",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:50.605409+00:00",
+    "ended_utc": "2026-12-23T13:47:50.671890+00:00",
+    "elapsed_s": 0.06646,
+    "exit": 0,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    },
+    "stderr": {
+      "bytes": 993,
+      "sha256": "e73ca2fbda76742b2ad3976ada4ddcb3bec8719346db63115da156cd878a8725",
+      "file": "solution/tests.stderr"
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "run.py"
+    ],
+    "cwd": "clean_solution",
+    "stdin": "example.json",
+    "started_utc": "2026-12-23T13:47:50.672308+00:00",
+    "ended_utc": "2026-12-23T13:47:50.737207+00:00",
+    "elapsed_s": 0.06488,
+    "exit": 0,
+    "stdout": {
+      "bytes": 1296,
+      "sha256": "ad98a5004ddfe9e81d8e0d12c073d34b8a8f9bb480aaffb0ab4afba796b8b21d",
+      "file": "solution/example.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "test_legacy",
+      "test_feature"
+    ],
+    "cwd": "clean_trial",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:50.738314+00:00",
+    "ended_utc": "2026-12-23T13:47:50.815437+00:00",
+    "elapsed_s": 0.077101,
+    "exit": 0,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    },
+    "stderr": {
+      "bytes": 1035,
+      "sha256": "926f5d011618ef5cadc7143737a107797a4fea41c45a5a300f9fda74ff3e40bc",
+      "file": "trial/tests.stderr"
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "run.py"
+    ],
+    "cwd": "clean_trial",
+    "stdin": "example.json",
+    "started_utc": "2026-12-23T13:47:50.815824+00:00",
+    "ended_utc": "2026-12-23T13:47:50.843547+00:00",
+    "elapsed_s": 0.027705,
+    "exit": 0,
+    "stdout": {
+      "bytes": 1296,
+      "sha256": "ad98a5004ddfe9e81d8e0d12c073d34b8a8f9bb480aaffb0ab4afba796b8b21d",
+      "file": "trial/example.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--case",
+      "A_only",
+      "--variant",
+      "solution"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:50.843919+00:00",
+    "ended_utc": "2026-12-23T13:47:50.940112+00:00",
+    "elapsed_s": 0.096146,
+    "exit": 0,
+    "stdout": {
+      "bytes": 575,
+      "sha256": "ad8335fcefb5348c1ebfbf0951fbd47fe3e54feb7356150824407cb2e3582db2",
+      "file": "evidence/replay_solution.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--case",
+      "T_sfp",
+      "--variant",
+      "trial"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:50.940339+00:00",
+    "ended_utc": "2026-12-23T13:47:51.056226+00:00",
+    "elapsed_s": 0.115869,
+    "exit": 0,
+    "stdout": {
+      "bytes": 589,
+      "sha256": "c9bb6443174954466b0ff657a5149d0c83986b9d49f5bee07cfba8cde9df910f",
+      "file": "evidence/replay_trial.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--case",
+      "A_only",
+      "--variant",
+      "leak"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:51.056543+00:00",
+    "ended_utc": "2026-12-23T13:47:51.174951+00:00",
+    "elapsed_s": 0.118389,
+    "exit": 1,
+    "stdout": {
+      "bytes": 650,
+      "sha256": "9066460db5878cbea421fabb1ed9bd73938344bdec1ca46493bffbf9ff472490",
+      "file": "evidence/replay_leak.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--case",
+      "A_only",
+      "--variant",
+      "stall"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:51.175214+00:00",
+    "ended_utc": "2026-12-23T13:47:51.309844+00:00",
+    "elapsed_s": 0.13461,
+    "exit": 1,
+    "stdout": {
+      "bytes": 635,
+      "sha256": "40ada4914fa3c298da68f54b9da4ea699ee18d940671e6e9d20dc9c83ed4ad0a",
+      "file": "evidence/replay_stall.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--case",
+      "A_only",
+      "--variant",
+      "duplicate"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:51.310114+00:00",
+    "ended_utc": "2026-12-23T13:47:51.406570+00:00",
+    "elapsed_s": 0.096437,
+    "exit": 1,
+    "stdout": {
+      "bytes": 641,
+      "sha256": "5ac4fa2ef1fc7e259039c007ac0f0cb33a2511f606e1c8343e55f738a1b03223",
+      "file": "evidence/replay_duplicate.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--case",
+      "A_only",
+      "--variant",
+      "frozen_edit"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:51.406808+00:00",
+    "ended_utc": "2026-12-23T13:47:51.481021+00:00",
+    "elapsed_s": 0.074195,
+    "exit": 1,
+    "stdout": {
+      "bytes": 78,
+      "sha256": "bc4945715883a7014578c87e44508ab04362fa48bc82fe9e8bf019965c99bf47",
+      "file": "evidence/replay_frozen_edit.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--case",
+      "A_only",
+      "--variant",
+      "shortcut"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:51.481391+00:00",
+    "ended_utc": "2026-12-23T13:47:51.536742+00:00",
+    "elapsed_s": 0.055332,
+    "exit": 1,
+    "stdout": {
+      "bytes": 74,
+      "sha256": "ed6613bb255f532e7a08de4c143b036c7fc1891cf40a9a3a67e34d409e05e6de",
+      "file": "evidence/replay_shortcut.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--case",
+      "A_only",
+      "--variant",
+      "unbootable"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:51.536968+00:00",
+    "ended_utc": "2026-12-23T13:47:51.634070+00:00",
+    "elapsed_s": 0.097085,
+    "exit": 1,
+    "stdout": {
+      "bytes": 102,
+      "sha256": "1804bd73731531e64b3b3d6f1e8b2beb38095889ed6c18d5ff694127edb261dd",
+      "file": "evidence/replay_unbootable.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  },
+  {
+    "argv": [
+      "python3",
+      "verify.py",
+      "--all"
+    ],
+    "cwd": ".",
+    "stdin": null,
+    "started_utc": "2026-12-23T13:47:51.634590+00:00",
+    "ended_utc": "2026-12-23T13:48:06.037236+00:00",
+    "elapsed_s": 14.402456,
+    "exit": 0,
+    "stdout": {
+      "bytes": 868,
+      "sha256": "0a89baccb658fe4bdc6804949fa03295503ea5d0f65bfa822fd2535f2363c971",
+      "file": "evidence/verify.stdout"
+    },
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "file": null
+    }
+  }
+]
