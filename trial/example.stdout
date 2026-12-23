@@ -1,0 +1,89 @@
+[
+  {
+    "edges": {
+      "A>J": "pending",
+      "B>C": "pending",
+      "C>J": "pending",
+      "R>A": "pending",
+      "R>B": "pending"
+    },
+    "effective": {
+      "A": [],
+      "B": [],
+      "C": [],
+      "J": []
+    },
+    "error": null,
+    "launches": [
+      "R"
+    ],
+    "state": {
+      "A": "waiting",
+      "B": "waiting",
+      "C": "waiting",
+      "J": "waiting",
+      "R": "running"
+    }
+  },
+  {
+    "edges": {
+      "A>J": "pending",
+      "B>C": "off",
+      "C>J": "off",
+      "R>A": "on",
+      "R>B": "off"
+    },
+    "effective": {
+      "A": [
+        "R"
+      ],
+      "B": [],
+      "C": [],
+      "J": []
+    },
+    "error": null,
+    "launches": [
+      "R",
+      "A"
+    ],
+    "state": {
+      "A": "running",
+      "B": "skipped",
+      "C": "skipped",
+      "J": "waiting",
+      "R": "ok"
+    }
+  },
+  {
+    "edges": {
+      "A>J": "on",
+      "B>C": "off",
+      "C>J": "off",
+      "R>A": "on",
+      "R>B": "off"
+    },
+    "effective": {
+      "A": [
+        "R"
+      ],
+      "B": [],
+      "C": [],
+      "J": [
+        "A"
+      ]
+    },
+    "error": null,
+    "launches": [
+      "R",
+      "A",
+      "J"
+    ],
+    "state": {
+      "A": "ok",
+      "B": "skipped",
+      "C": "skipped",
+      "J": "running",
+      "R": "ok"
+    }
+  }
+]

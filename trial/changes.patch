@@ -1,0 +1,304 @@
+--- a/engine.py
++++ b/engine.py
+@@ -1,6 +1,23 @@
+-"""Legacy scheduler: all dependencies must complete successfully."""
++"""Conditional DAG scheduler with deterministic, one-way state transitions."""
+ 
+ from graph import decode, parse
++
++
++def _join(policy, verdicts):
++    """Resolve a non-root once. An inactive input is distinct from an undecided one."""
++    if policy == "any" and "on" in verdicts:
++        return "running"
++    if "pending" in verdicts:
++        return "waiting"
++    if not verdicts - {"off"}:
++        return "skipped"
++    if policy == "settled":
++        return "running"
++    if "failed" in verdicts:
++        return "failed"
++    if "cancelled" in verdicts:
++        return "cancelled"
++    return "running"
+ 
+ 
+ class Scheduler:
+@@ -9,21 +26,34 @@
+         self._state = dict.fromkeys(self.graph.order, "waiting")
+         self._launches = []
+         self._seen = {}
++        self._chosen = {}
+         self._advance()
+ 
++    def _verdict(self, source, guard):
++        """Use the actual completion of the source, never a later delivery."""
++        state = self._state[source]
++        if state in ("waiting", "running"):
++            return "pending"
++        if state == "skipped":
++            return "off"
++        if state == "ok":
++            return "on" if guard is None or guard in self._chosen[source] else "off"
++        return state  # Faults propagate even on guarded edges.
++
+     def _advance(self):
++        # All changes travel forward. Each parent has reached its final state
++        # for this round before its children are visited, even across deep skips.
+         for node in self.graph.order:
+             if self._state[node] != "waiting":
+                 continue
+-            values = [self._state[p] for p in self.graph.parents[node]]
+-            if "waiting" in values or "running" in values:
+-                continue
+-            if "failed" in values:
+-                self._state[node] = "failed"
+-            elif "cancelled" in values:
+-                self._state[node] = "cancelled"
++            parents = self.graph.parents[node]
++            if parents:
++                inputs = {self._verdict(p, g) for p, g in parents.items()}
++                result = _join(self.graph.nodes[node].join, inputs)
+             else:
+-                self._state[node] = "running"
++                result = "running"
++            self._state[node] = result
++            if result == "running":
+                 self._launches.append(node)
+ 
+     def apply(self, event):
+@@ -32,17 +62,33 @@
+             if self._seen[eid] != payload:
+                 raise ValueError("event id conflict")
+             return
+-        node, result, _chosen = payload
++        node, result, chosen = payload
+         if self._state[node] == "waiting":
+             raise ValueError("not running yet")
++        # All checks precede the first write. Late IDs are retained for
++        # conflict detection but must never change the actual route.
+         self._seen[eid] = payload
+         if self._state[node] == "running":
+             self._state[node] = result
++            if result == "ok":
++                self._chosen[node] = chosen
+             self._advance()
+ 
+     def snapshot(self):
+         return {"state": self._state.copy(), "launches": self._launches.copy()}
+ 
+     def trace(self):
+-        """Implement per-edge verdicts and effective predecessors."""
+-        raise NotImplementedError("trace not implemented")
++        """Take a fresh observation, including parents resolved after early joins."""
++        edges = {}
++        effective = {}
++        for node, parents in self.graph.parents.items():
++            if not parents:
++                continue
++            active = effective[node] = []
++            # parse() freezes each parent map in ascending name order.
++            for source, guard in parents.items():
++                verdict = self._verdict(source, guard)
++                edges[f"{source}>{node}"] = verdict
++                if verdict not in ("pending", "off"):
++                    active.append(source)
++        return {"edges": edges, "effective": effective}
+--- /dev/null
++++ b/test_feature.py
+@@ -0,0 +1,194 @@
++"""Executable examples and exhaustive two-input join tables for the public API."""
++
++import itertools
++import random
++import unittest
++
++from engine import Scheduler
++from run import replay
++
++
++def finish(node, result="ok", pick=(), eid=None):
++    return {"id": eid or node, "node": node, "result": result, "pick": list(pick)}
++
++
++class Routes(unittest.TestCase):
++    def check(self, flow, states, launches, edges, effective):
++        self.assertEqual(flow.snapshot(), {"state": states, "launches": launches})
++        self.assertEqual(flow.trace(), {"edges": edges, "effective": effective})
++
++    def test_nested_many_one_shared_guard_and_unconditional(self):
++        spec = {
++            "nodes": {"Z": {"route": "many"}, "D": {"route": "one"},
++                      "A": {}, "B": {}, "C": {}, "F": {}, "H": {}, "J": {}},
++            "edges": [["Z", "D", "x"], ["Z", "C", "x"], ["Z", "B", "y"],
++                      ["Z", "A", None], ["D", "F", "u"], ["D", "H", "v"],
++                      ["F", "J", None], ["H", "J", None]],
++        }
++        flow = Scheduler(spec)
++        states = dict.fromkeys(spec["nodes"], "waiting")
++        states["Z"] = "running"
++        edges = {f"{s}>{t}": "pending" for s, t, _ in spec["edges"]}
++        active = {n: [] for n in "ABCDFHJ"}
++        self.check(flow, states, ["Z"], edges, active)
++
++        spec["edges"][0][2] = "changed"
++        spec["nodes"]["D"]["route"] = "many"
++        event = finish("Z", pick=["y", "x"])
++        self.assertIsNone(flow.apply(event))
++        event["pick"].clear()
++        states["Z"] = "ok"
++        for name in "ABCD":
++            states[name] = "running"
++            edges["Z>" + name] = "on"
++            active[name] = ["Z"]
++        launched = list("ZABCD")
++        self.check(flow, states, launched, edges, active)
++        flow.apply(finish("Z", pick=["x", "y"]))
++        self.check(flow, states, launched, edges, active)
++        for bad in [finish("Z", pick=["x"]), finish("Z", pick=["x", "y", "x"]),
++                    finish("D", pick=["v", "u"]), finish("F"), finish("D", pick=["w"]),
++                    finish("D", "cancelled", ["u"]), finish("D", "failed", ["v"])]:
++            with self.assertRaises(ValueError):
++                flow.apply(bad)
++            self.check(flow, states, launched, edges, active)
++
++        flow.apply(finish("D", pick=["u"]))
++        states.update(D="ok", F="running", H="skipped")
++        edges.update({"D>F": "on", "D>H": "off", "H>J": "off"})
++        active["F"] = ["D"]
++        launched.append("F")
++        self.check(flow, states, launched, edges, active)
++        flow.apply(finish("F"))
++        states.update(F="ok", J="running")
++        edges["F>J"] = "on"
++        active["J"] = ["F"]
++        launched.append("J")
++        self.check(flow, states, launched, edges, active)
++
++    def test_empty_pick_unconditional_and_late_ids(self):
++        graph = {"nodes": {"R": {"route": "one"}, "T": {}, "U": {}, "S": {}},
++                 "edges": [["R", "T", "x"], ["R", "U", None], ["T", "S", None]]}
++        rows = replay({"graph": graph, "events": [
++            {"id": "R", "node": "R", "result": "ok"},
++            finish("R"), finish("T", "cancelled"), finish("T", "cancelled"),
++            finish("T", "failed"), finish("R", pick=["x"], eid="late"),
++            finish("R", "failed", eid="late"), finish("R", pick=["unknown"], eid="bad"),
++            finish("U", eid="bad"),
++        ]})
++        self.assertEqual(rows[0], {
++            "state": dict(R="running", S="waiting", T="waiting", U="waiting"),
++            "launches": ["R"], "error": None, "effective": {"T": [], "U": [], "S": []},
++            "edges": dict.fromkeys(["R>T", "R>U", "T>S"], "pending")})
++        for i, row in enumerate(rows[1:], 1):
++            self.assertEqual(row, {
++                "state": dict(R="ok", S="skipped", T="skipped",
++                              U="ok" if i == 9 else "running"),
++                "launches": ["R", "U"], "error": "ValueError" if i in (5, 7, 8) else None,
++                "effective": {"T": [], "S": [], "U": ["R"]},
++                "edges": {"R>T": "off", "R>U": "on", "T>S": "off"}})
++
++    def test_mutable_observations_and_early_completion(self):
++        graph = {"nodes": {"z": {}, "a": {}, "t": {"join": "any"}, "u": {}},
++                 "edges": [["z", "t", None], ["a", "t", None], ["t", "u", None]]}
++        flow = Scheduler(graph)
++        flow.apply(finish("z"))
++        saved = flow.trace()
++        flow.apply(finish("t"))
++        flow.snapshot()["state"].clear()
++        flow.snapshot()["launches"].clear()
++        flow.trace()["edges"].clear()
++        flow.trace()["effective"]["t"].append("fake")
++        flow.apply(finish("a", "failed"))
++        self.assertEqual(saved["effective"]["t"], ["z"])
++        self.assertEqual(saved["edges"]["t>u"], "pending")
++        self.check(flow, dict(z="ok", a="failed", t="ok", u="running"), list("aztu"),
++                   {"z>t": "on", "a>t": "failed", "t>u": "on"},
++                   {"t": ["a", "z"], "u": ["t"]})
++
++    def test_join_matrix_every_prefix(self):
++        # Table columns are all, any, settled. Compare both arrival orders
++        # against tabulated outcomes, without calling any scheduler internals.
++        table = {
++            "00": "sss", "01": "rrr", "0c": "ccr", "0f": "ffr",
++            "11": "rrr", "1c": "crr", "1f": "frr",
++            "cc": "ccr", "cf": "ffr", "ff": "ffr",
++        }
++        names = dict(s="skipped", r="running", c="cancelled", f="failed", w="waiting")
++        verdict = {"0": "off", "1": "on", "c": "cancelled", "f": "failed"}
++        rng = random.Random(37219)
++        for x, y, order in itertools.product(verdict, verdict, ("UV", "VU")):
++            with self.subTest(x=x, y=y, order=order):
++                edges = [[s, t, "go"] for s in "UV" for t in "ABC"]
++                rng.shuffle(edges)
++                flow = Scheduler({"nodes": {"U": {"route": "one"}, "V": {"route": "many"},
++                                            "A": {}, "B": {"join": "any"},
++                                            "C": {"join": "settled"}}, "edges": edges})
++                state = dict(U="running", V="running", A="waiting", B="waiting", C="waiting")
++                launches = ["U", "V"]
++                trace = {s + ">" + t: "pending" for s, t, _ in edges}
++                active = []
++                self.check(flow, state, launches, trace, {t: [] for t in "ABC"})
++                steps = ["wrw" if x == "1" else "www", table["".join(sorted([x, y]))]]
++                for s, code, expected in zip(order, (x, y), steps):
++                    state[s] = "ok" if code in "01" else names[code]
++                    flow.apply(finish(s, state[s], ["go"] if code == "1" else []))
++                    if code != "0":
++                        active.append(s)
++                    for t, outcome in zip("ABC", expected):
++                        trace[s + ">" + t] = verdict[code]
++                        state[t] = names[outcome]
++                        if outcome == "r" and t not in launches:
++                            launches.append(t)
++                    self.check(flow, state, launches, trace, {t: sorted(active) for t in "ABC"})
++
++    def test_any_with_failure_and_pending_then_settled_cleanup(self):
++        graph = {
++            "nodes": {"P": {}, "Q": {}, "R": {}, "X": {"join": "any"},
++                      "Y": {"route": "one"}, "Z": {"join": "settled"},
++                      "A": {"join": "settled"}},
++            "edges": [[s, t, None] for s in "PQR" for t in "XYZ"] + [["Y", "A", "go"]],
++        }
++        flow = Scheduler(graph)
++        states = dict.fromkeys("PQR", "running") | dict.fromkeys("XYZA", "waiting")
++        launches = list("PQR")
++        edges = {f"{s}>{t}": "pending" for s, t, _ in graph["edges"]}
++        effective = {t: [] for t in "XYZA"}
++        self.check(flow, states, launches, edges, effective)
++        for source, result in [("Q", "failed"), ("P", "ok"), ("R", "cancelled")]:
++            flow.apply(finish(source, result))
++            states[source] = result
++            for target in "XYZ":
++                edges[source + ">" + target] = "on" if result == "ok" else result
++                effective[target] = sorted(effective[target] + [source])
++            if source == "P":
++                states["X"] = "running"
++                launches.append("X")
++            if source == "R":
++                states.update(Y="failed", A="running", Z="running")
++                launches.extend(["A", "Z"])  # A enters the Kahn heap before Z is popped.
++                effective["A"] = ["Y"]
++                edges["Y>A"] = "failed"
++            self.check(flow, states, launches, edges, effective)
++        flow.apply(finish("Y", "ok", ["go"]))
++        self.check(flow, states, launches, edges, effective)
++        with self.assertRaises(ValueError):
++            flow.apply(finish("Y", "failed"))
++        self.check(flow, states, launches, edges, effective)
++
++    def test_deep_skip_and_fault_propagation(self):
++        chain = [f"N{i}" for i in range(2401)]
++        nodes = {n: {"route": "one"} for n in chain}
++        edges = [[s, t, "x"] for s, t in zip(chain, chain[1:])]
++        for result, child, mark in [("ok", "skipped", "off"), ("failed", "failed", "failed"),
++                                    ("cancelled", "cancelled", "cancelled")]:
++            with self.subTest(result=result):
++                flow = Scheduler({"nodes": nodes, "edges": edges})
++                flow.apply(finish(chain[0], result))
++                self.check(flow, {chain[0]: result, **dict.fromkeys(chain[1:], child)},
++                           [chain[0]], {f"{s}>{t}": mark for s, t, _ in edges},
++                           {t: [] if mark == "off" else [s] for s, t, _ in edges})
++
++
++if __name__ == "__main__":
++    unittest.main()
