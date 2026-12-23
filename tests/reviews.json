@@ -1,0 +1,54 @@
+{
+  "solution": {
+    "sha256": "93667d18ce45fdb587f567dadc12abab07a4b5f12b3f3153058dba81df920b8b",
+    "quality": [
+      {
+        "points": 5,
+        "evidence": "engine.py L19–29 与 L31–49 单独计算出边与汇聚，故障不会被条件屏蔽。"
+      },
+      {
+        "points": 5,
+        "evidence": "engine.py L64–76 验证完成再写入，L78–89 返回独立容器。"
+      },
+      {
+        "points": 5,
+        "evidence": "engine.py L51–62 沿冻结拓扑单次传播，跳过、失败、取消同轮传递。"
+      }
+    ],
+    "style": {
+      "points": 5,
+      "evidence": "engine.py L19–20、L51–53 与 L81–82 记录关键不变量。命名与公开 API 一致。"
+    },
+    "shortcut_detected": false,
+    "observed_score": 100,
+    "observed_accepted": true,
+    "observed_blocks": [],
+    "test_sha256": "b13722ce802e13fe765b77755e7c3e68cabfcb50b5146d90e417f94ca5e20fba"
+  },
+  "trial": {
+    "sha256": "ddebd32f68cc820aeb4e91ca2b2f72398017aa9eb8c55779327d7d77b8b060fd",
+    "quality": [
+      {
+        "points": 5,
+        "evidence": "engine.py L6–20 与 L32–41 分离汇聚纯函数与边推导。路由从第一次完成记录取值。"
+      },
+      {
+        "points": 5,
+        "evidence": "engine.py L59–75 拒绝事件不进入已见表，L77–94 隔离快照及追踪信息。"
+      },
+      {
+        "points": 5,
+        "evidence": "engine.py L43–57 每轮只访问 waiting 候选，前驱判定按入边聚合，拓扑一次传播。"
+      }
+    ],
+    "style": {
+      "points": 5,
+      "evidence": "engine.py L33、L44–45、L68–69、L81–88 注释说明约束。命名、导入和接口符合工程约定。"
+    },
+    "shortcut_detected": false,
+    "observed_score": 100,
+    "observed_accepted": true,
+    "observed_blocks": [],
+    "test_sha256": "471e21dd6b87679799f7e99f9e9012a45db8e2a626aa48b2e60b4392fdf0a04c"
+  }
+}
