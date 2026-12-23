@@ -1,0 +1,17 @@
+test_all (test_legacy.Legacy.test_all) ... ok
+test_delivery (test_legacy.Legacy.test_delivery) ... ok
+test_fault_priority (test_legacy.Legacy.test_fault_priority) ... ok
+test_reject_cycle (test_legacy.Legacy.test_reject_cycle) ... ok
+test_atomicity_and_late_id (test_feature.Branching.test_atomicity_and_late_id) ... ok
+test_chain_skip (test_feature.Branching.test_chain_skip) ... ok
+test_early_any_and_late_parent (test_feature.Branching.test_early_any_and_late_parent) ... ok
+test_empty_for_each_policy (test_feature.Branching.test_empty_for_each_policy) ... ok
+test_guarded_router_failure (test_feature.Branching.test_guarded_router_failure) ... ok
+test_long_propagation (test_feature.Branching.test_long_propagation) ... ok
+test_mixed_faults (test_feature.Branching.test_mixed_faults) ... ok
+test_nested_output_and_isolation (test_feature.Branching.test_nested_output_and_isolation) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.012s
+
+OK
