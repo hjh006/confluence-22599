@@ -1,0 +1,8 @@
+{
+  "graph": {
+    "nodes": {"R": {"route":"one"}, "A": {}, "B": {}, "C": {}, "J": {}},
+    "edges": [["R","A","x"],["R","B","y"],["B","C",null],["A","J",null],["C","J",null]]
+  },
+  "events": [{"id":"first","node":"R","result":"ok","pick":["x"]},
+             {"id":"second","node":"A","result":"ok"}]
+}
