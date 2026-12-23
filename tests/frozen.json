@@ -1,0 +1,16 @@
+{
+  "RUBRIC.md": "91352034834c1c5d375ec267084a9b4fc326a1606f30a821170719f38905e4f6",
+  "starter/SEED.txt": "e2bc8d13fdde28a1961c7a524c34cbe8a10ceafcb22d3416aca9f81674d4bda0",
+  "starter/engine.py": "a2754708467549054af7b66d7a86fa19929a7bab133cf5260d8965a2d7d1723f",
+  "starter/example.json": "b287ac5be409444cf7ee62e7e184b174c6474ffe87763889e051bf1c8ccae3bb",
+  "starter/graph.py": "df6ae5b296076eb329a08b3a21e1ead816e895b2fa934c3b8b25bdf1c07dc036",
+  "starter/run.py": "c3835e76d2c0f65602648a02c5b6d2153604f0da7a86b87dab31f6eaac299c8d",
+  "starter/test_legacy.py": "9fa33764f5ebaa8ddc404a7568cc5b58d6233b2bbb06e1fff91ad24182d47cb8",
+  "task.md": "4556777b77692b17ab6bf41e01d3d1cb90f50d6b24a01d5e26d0ce3f017d1ab1",
+  "tests/cases.py": "140ad843d86ef4d878af1344ade2af1ff75558be29a971807128930ac0da6a8a",
+  "tests/check_api.py": "adf3e743fa7adaf995efd3ce65f9820e30012edc9e585d9ec59e4c5653e63900",
+  "tests/mutations.py": "1cf585b5820c04429d6149ea8f515653d4fcb9700eab5feacac3d8215f2a4304",
+  "tests/oracle.py": "8e6b494f7f8b7b144805d18ef84585fe28d327a60e16f1b091e67ae66c0d4309",
+  "tests/reviews.json": "fd21f6ebbc701b4c0ab19eb9bd8b7ba652d696dab582ca67eaea7e33f47451fb",
+  "verify.py": "98a175722bb6db48e9ecf3f1f9f426c1be7d1bde20f56b738a3008c1ab4bb2c6"
+}
