@@ -1,0 +1,212 @@
+--- a/engine.py
++++ b/engine.py
+@@ -1,4 +1,4 @@
+-"""Legacy scheduler: all dependencies must complete successfully."""
++"""A single-writer, level-propagating scheduler for guarded DAGs."""
+ 
+ from graph import decode, parse
+ 
+@@ -9,22 +9,57 @@
+         self._state = dict.fromkeys(self.graph.order, "waiting")
+         self._launches = []
+         self._seen = {}
++        self._edges = {
++            (source, dest): "pending"
++            for source in self.graph.order
++            for dest in self.graph.children[source]
++        }
+         self._advance()
+ 
++    def _finish(self, node, result, chosen=()):
++        """An edge is resolved once, even if its destination has already run."""
++        self._state[node] = result
++        for child, guard in self.graph.children[node].items():
++            if result == "ok":
++                verdict = "on" if guard is None or guard in chosen else "off"
++            elif result == "skipped":
++                verdict = "off"
++            else:
++                verdict = result
++            self._edges[node, child] = verdict
++
++    def _decision(self, node):
++        parents = self.graph.parents[node]
++        if not parents:
++            return "running"
++        inputs = {self._edges[p, node] for p in parents}
++        policy = self.graph.nodes[node].join
++        if policy == "any" and "on" in inputs:
++            return "running"
++        if "pending" in inputs:
++            return "waiting"
++        if inputs == {"off"}:
++            return "skipped"
++        if policy == "settled":
++            return "running"
++        if "failed" in inputs:
++            return "failed"
++        if "cancelled" in inputs:
++            return "cancelled"
++        return "running"
++
+     def _advance(self):
++        # Each parent is visited before its children. A new terminal verdict
++        # therefore cannot invalidate an earlier decision within this sweep.
+         for node in self.graph.order:
+             if self._state[node] != "waiting":
+                 continue
+-            values = [self._state[p] for p in self.graph.parents[node]]
+-            if "waiting" in values or "running" in values:
+-                continue
+-            if "failed" in values:
+-                self._state[node] = "failed"
+-            elif "cancelled" in values:
+-                self._state[node] = "cancelled"
+-            else:
+-                self._state[node] = "running"
++            decision = self._decision(node)
++            if decision == "running":
++                self._state[node] = decision
+                 self._launches.append(node)
++            elif decision != "waiting":
++                self._finish(node, decision)
+ 
+     def apply(self, event):
+         eid, payload = decode(self.graph, event)
+@@ -32,17 +67,23 @@
+             if self._seen[eid] != payload:
+                 raise ValueError("event id conflict")
+             return
+-        node, result, _chosen = payload
++        node, result, chosen = payload
+         if self._state[node] == "waiting":
+             raise ValueError("not running yet")
+         self._seen[eid] = payload
+         if self._state[node] == "running":
+-            self._state[node] = result
++            self._finish(node, result, chosen)
+             self._advance()
+ 
+     def snapshot(self):
+         return {"state": self._state.copy(), "launches": self._launches.copy()}
+ 
+     def trace(self):
+-        """Implement per-edge verdicts and effective predecessors."""
+-        raise NotImplementedError("trace not implemented")
++        # parse() sorted the immutable parent lists lexicographically.
++        return {
++            "edges": {f"{u}>{v}": state for (u, v), state in self._edges.items()},
++            "effective": {
++                n: [p for p in parents if self._edges[p, n] not in ("off", "pending")]
++                for n, parents in self.graph.parents.items() if parents
++            },
++        }
+--- /dev/null
++++ b/test_feature.py
+@@ -0,0 +1,106 @@
++"""Public-API tests for conditional dispatch; all fixtures are synthetic."""
++
++import unittest
++
++from engine import Scheduler
++
++
++def result(flow, eid, node, outcome="ok", *labels):
++    flow.apply({"id": eid, "node": node, "result": outcome, "pick": list(labels)})
++
++
++def fork(route="one", policy="all"):
++    return Scheduler({
++        "nodes": {"R": {"route": route}, "B": {}, "A": {}, "C": {},
++                  "J": {"join": policy}},
++        "edges": [["R", "B", "y"], ["R", "A", "x"], ["B", "C", None],
++                  ["C", "J", None], ["A", "J", None]],
++    })
++
++
++class Branching(unittest.TestCase):
++    def test_chain_skip(self):
++        flow = fork()
++        result(flow, "seen", "R", "ok", "x")
++        self.assertEqual(flow.snapshot()["state"],
++                         {"R": "ok", "A": "running", "B": "skipped",
++                          "C": "skipped", "J": "waiting"})
++        result(flow, "ack", "A")
++        self.assertEqual(flow.snapshot()["launches"], ["R", "A", "J"])
++        self.assertEqual(flow.trace()["effective"]["J"], ["A"])
++        self.assertEqual(flow.trace()["edges"]["C>J"], "off")
++
++    def test_empty_for_each_policy(self):
++        for policy in ("all", "any", "settled"):
++            with self.subTest(policy=policy):
++                flow = fork(policy=policy)
++                result(flow, "empty", "R")
++                self.assertEqual(flow.snapshot()["launches"], ["R"])
++                self.assertEqual(flow.snapshot()["state"]["J"], "skipped")
++
++    def test_early_any_and_late_parent(self):
++        flow = fork("many", "any")
++        result(flow, "start", "R", "ok", "x", "y")
++        result(flow, "ack", "A")
++        self.assertEqual(flow.snapshot()["launches"], ["R", "A", "B", "J"])
++        self.assertEqual(flow.trace()["edges"]["C>J"], "pending")
++        result(flow, "commit", "J")
++        result(flow, "fail", "B", "failed")
++        self.assertEqual(flow.trace()["effective"]["J"], ["A", "C"])
++        self.assertEqual(flow.snapshot()["state"]["J"], "ok")
++        self.assertEqual(flow.snapshot()["launches"].count("J"), 1)
++
++    def test_mixed_faults(self):
++        for policy, expected in (("all", "failed"), ("any", "failed"),
++                                 ("settled", "running")):
++            with self.subTest(policy=policy):
++                flow = fork("many", policy)
++                result(flow, "start", "R", "ok", "x", "y")
++                result(flow, "first", "A", "failed")
++                self.assertEqual(flow.snapshot()["state"]["J"], "waiting")
++                result(flow, "second", "B", "cancelled")
++                self.assertEqual(flow.snapshot()["state"]["J"], expected)
++                self.assertEqual(flow.trace()["edges"]["C>J"], "cancelled")
++
++    def test_guarded_router_failure(self):
++        flow = fork()
++        result(flow, "abort", "R", "cancelled")
++        self.assertEqual(set(flow.trace()["edges"].values()), {"cancelled"})
++        self.assertEqual(flow.snapshot()["state"]["J"], "cancelled")
++
++    def test_atomicity_and_late_id(self):
++        flow = fork()
++        with self.assertRaises(ValueError):
++            result(flow, "x", "A")
++        with self.assertRaises(ValueError):
++            result(flow, "x", "R", "ok", "x", "y")
++        result(flow, "x", "R", "ok", "x")
++        before = flow.snapshot()
++        result(flow, "late", "B")
++        with self.assertRaises(ValueError):
++            result(flow, "late", "A")
++        self.assertEqual(flow.snapshot(), before)
++
++    def test_nested_output_and_isolation(self):
++        flow = Scheduler({
++            "nodes": {"D": {"route": "many"}, "E": {"route": "one"},
++                      "F": {}, "G": {}, "H": {}},
++            "edges": [["D", "E", "a"], ["D", "G", "a"], ["D", "H", None],
++                      ["E", "F", "b"], ["F", "H", None]],
++        })
++        result(flow, "d", "D", "ok", "a")
++        result(flow, "e", "E")
++        trace = flow.trace()
++        trace["effective"]["H"].clear()
++        self.assertEqual(flow.trace()["effective"]["H"], ["D"])
++        self.assertEqual(flow.snapshot()["launches"], ["D", "E", "G", "H"])
++
++    def test_long_propagation(self):
++        size = 2300
++        nodes = {f"N{i}": {} for i in range(size)}
++        nodes["N0"]["route"] = "one"
++        edges = [[f"N{i}", f"N{i+1}", None] for i in range(size - 1)]
++        edges[0][2] = "go"
++        flow = Scheduler({"nodes": nodes, "edges": edges})
++        result(flow, "empty", "N0")
++        self.assertEqual(flow.snapshot()["state"][f"N{size-1}"], "skipped")
